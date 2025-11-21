@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Babu's Surprise Countdown</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0b0b; --gold:#d4af37; --muted:#bfbfbf; --accent:#ffe9a6;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:'Poppins',sans-serif;background:linear-gradient(180deg,#070707 0%, #0f0f0f 100%);color:#fff;min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px}
+    .card{width:100%;max-width:980px;border-radius:18px;padding:26px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(255,255,255,0.01));border:1px solid rgba(212,175,55,0.08);position:relative;overflow:hidden;box-shadow:0 10px 40px rgba(0,0,0,0.6)}
+    .ribbon{position:absolute;left:0;top:0;padding:8px 16px;border-bottom-right-radius:12px;background:linear-gradient(90deg,var(--gold),#f0d273);color:#111;font-weight:700;font-size:14px}
+    .row{display:flex;gap:20px;align-items:center}
+    .left{flex:1;min-width:260px}
+    .right{flex:1.1;min-width:280px}
+    h1{margin:6px 0 6px;font-size:26px}
+    .subtitle{color:var(--muted);margin:0 0 12px;font-size:14px}
+    .timer{background:linear-gradient(90deg, rgba(212,175,55,0.06), rgba(255,233,166,0.03));padding:16px;border-radius:12px;border:1px solid rgba(212,175,55,0.08);display:inline-block;font-weight:700;font-size:20px;color:var(--accent);min-width:210px;text-align:center}
+    .screen{display:none;margin-top:14px;padding:16px;border-radius:12px;background:linear-gradient(180deg, rgba(255,255,255,0.01), rgba(0,0,0,0.02));border:1px solid rgba(255,255,255,0.02)}
+    .show{display:block}
+    .message{font-size:17px;margin-top:8px;color:var(--accent)}
+    .big{font-size:44px;font-weight:800;color:var(--gold);letter-spacing:1px}
+    .cartoon-row{display:flex;gap:12px;align-items:center;margin-top:12px}
+    .heart{width:54px;height:54px;background:linear-gradient(180deg,var(--gold),#ffd66b);border-radius:12px;display:flex;align-items:center;justify-content:center;box-shadow:0 6px 18px rgba(212,175,55,0.12)}
+    .reveal{display:flex;flex-direction:column;align-items:center;gap:12px;padding:18px;border-radius:14px;background:linear-gradient(180deg, rgba(212,175,55,0.03), rgba(0,0,0,0.04));border:1px solid rgba(212,175,55,0.08)}
+    .reveal .title{font-size:26px;color:var(--gold);font-weight:800}
+    .footer{margin-top:14px;color:var(--muted);font-size:13px;text-align:center}
+    /* toast popup */
+    .toast-wrap{position:fixed;right:20px;top:20px;z-index:9999;display:flex;flex-direction:column;gap:12px}
+    .toast{background:#111;border:1px solid rgba(212,175,55,0.12);padding:12px 14px;border-radius:12px;min-width:240px;box-shadow:0 8px 24px rgba(0,0,0,0.6);display:flex;gap:10px;align-items:flex-start;opacity:0;transform:translateY(-8px) scale(.98);transition:all .35s cubic-bezier(.2,.8,.2,1)}
+    .toast.show{opacity:1;transform:translateY(0) scale(1)}
+    .toast .dot{width:42px;height:42px;border-radius:10px;background:linear-gradient(180deg,var(--gold),#ffd77a);display:flex;align-items:center;justify-content:center;color:#111;font-weight:700}
+    .toast .txt{flex:1}
+    .toast .title{font-weight:700;color:var(--gold);font-size:15px}
+    .toast .body{font-size:13px;color:var(--accent);margin-top:4px;line-height:1.2}
+    @media (max-width:720px){.row{flex-direction:column}.right{order:-1}h1{font-size:20px}.big{font-size:28px}}
+  </style>
+</head>
+<body>
+  <div class="card" role="main" aria-live="polite">
+    <div class="ribbon">For: Vishal — “Babu”</div>
+    <div class="row">
+      <div class="left">
+        <h1>Countdown to your day, Babu 💫</h1>
+        <p class="subtitle">From: Your Aisiri — with all my love</p>
+
+        <div class="timer" id="mainTimer">Loading...</div>
+
+        <div id="screenDefault" class="screen show">
+          <p class="message">Surprises will pop up automatically as the clock approaches 12:00 AM.</p>
+          <div class="cartoon-row" aria-hidden="true">
+            <div class="heart" title="cute">💛</div>
+            <div class="heart" title="cute">🥰</div>
+            <div class="heart" title="cute">✨</div>
+          </div>
+        </div>
+
+        <!-- milestone screens (also used as center display) -->
+        <div id="screen20" class="screen"><div class="big">20 min</div><p class="message">Babu… we’re starting the little countdown. I love you kanda — you are my soul. 💛</p></div>
+        <div id="screen10" class="screen"><div class="big">10 min</div><p class="message">My heart beats faster thinking about your smile. Hold my hand soon. 💞</p></div>
+        <div id="screen5"  class="screen"><div class="big">5 min</div><p class="message">Babu, get ready… I have a special surprise for you. I love you kanda, you are my soul.</p></div>
+        <div id="screen4"  class="screen"><div class="big">4</div><p class="message">Counting down… I’m so excited for you. 💫</p></div>
+        <div id="screen3"  class="screen"><div class="big">3</div><p class="message">3… breathe with me — our moment is close. 💓</p></div>
+        <div id="screen2"  class="screen"><div class="big">2</div><p class="message">2… every second is sweeter with you, babu. 🌟</p></div>
+        <div id="screen1"  class="screen"><div class="big">1</div><p class="message">1… open your heart. I’m counting the last second. 🥺</p></div>
+
+        <div id="screen0"  class="screen">
+          <div class="reveal">
+            <div class="title">🎉 Happy Birthday, Vishal — my Babu! 🎂</div>
+            <p>To my soulmate — I love you kanda, you are my soul. Today is all yours. ❤️</p>
+            <p style="font-size:14px;color:var(--muted);margin-top:6px">Click the button to open your surprise</p>
+            <button id="openLetter" style="margin-top:8px;padding:10px 16px;border-radius:10px;border:1px solid rgba(255,255,255,0.06);background:linear-gradient(90deg,var(--gold),#ffd77a);font-weight:700;cursor:pointer">Open ♥</button>
+          </div>
+        </div>
+
+        <div id="letter" class="screen" style="margin-top:12px;">
+          <div class="reveal">
+            <div class="title">My Love Letter for Babu</div>
+            <p style="max-width:760px;line-height:1.5;color:#fff">
+              Babu, every day with you feels like a dream. I love you kanda — you are my soul.
+              Your laugh is my favourite sound and your happiness is my mission. Today I celebrate
+              you — your kindness, your silly jokes, your warm hugs. Thank you for being mine.
+              Forever yours, <strong>Your Aisiri</strong> 💖
+            </p>
+          </div>
+        </div>
+
+        <div class="footer">Tip: edit the TARGET_DATE in the script (format YYYY-MM-DD) to set the birthday.</div>
+      </div>
+
+      <div class="right" aria-hidden="true">
+        <div style="display:flex;flex-direction:column;align-items:center;gap:14px">
+          <div style="width:220px;height:220px;border-radius:26px;background:linear-gradient(180deg,rgba(212,175,55,0.07),rgba(255,233,166,0.02));display:flex;align-items:center;justify-content:center;border:1px solid rgba(212,175,55,0.08)">
+            <div style="text-align:center">
+              <div style="font-size:42px;font-weight:800;color:var(--gold)">Babu</div>
+              <div style="font-size:14px;color:var(--muted);margin-top:6px">(Vishal)</div>
+            </div>
+          </div>
+
+          <div style="color:var(--muted);font-size:13px;text-align:center;max-width:240px">
+            Stay near the screen during the final minutes — new messages will pop up automatically ✨
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- toast container -->
+  <div class="toast-wrap" id="toasts" aria-live="polite" aria-atomic="true"></div>
+
+  <script>
+    /***********************
+     * EDIT ONLY THIS:
+     * TARGET_DATE should be the birthday date (YYYY-MM-DD).
+     * The script targets that date at 00:00 (12:00 AM) local time.
+     ************************/
+    const TARGET_DATE = "2025-02-15"; // <<-- set birthday date here (YYYY-MM-DD)
+
+    // MILESTONES in minutes before target when to pop messages
+    const milestones = [
+      {key:'m20', minutes:20},
+      {key:'m10', minutes:10},
+      {key:'m5',  minutes:5},
+      {key:'m4',  minutes:4},
+      {key:'m3',  minutes:3},
+      {key:'m2',  minutes:2},
+      {key:'m1',  minutes:1}
+    ];
+
+    // Messages for each milestone (customize if you want)
+    const milestoneMessages = {
+      m20: {title:"20 minutes to go", body:"Babu… we’re starting the little countdown. I love you kanda — you are my soul. 💛"},
+      m10: {title:"10 minutes left",  body:"My heart beats faster thinking about your smile. Hold my hand soon. 💞"},
+      m5:  {title:"5 minutes left",   body:"Get ready… I have a special surprise for you. I love you kanda, you are my soul."},
+      m4:  {title:"4 minutes",        body:"Counting down… I’m so excited for you. 💫"},
+      m3:  {title:"3 minutes",        body:"3… breathe with me — our moment is close. 💓"},
+      m2:  {title:"2 minutes",        body:"2… every second is sweeter with you, babu. 🌟"},
+      m1:  {title:"1 minute",         body:"1… open your heart. I’m counting the last second. 🥺"}
+    };
+
+    // compute target timestamp at 00:00 local time
+    const target = new Date(TARGET_DATE + "T00:00:00").getTime();
+
+    const mainTimer = document.getElementById('mainTimer');
+    let shown = new Set(); // which milestone toasts shown already
+
+    function formatRemaining(ms){
+      if(ms<=0) return "0m 0s";
+      const s = Math.floor(ms/1000);
+      const m = Math.floor(s/60);
+      const sec = s % 60;
+      return `${m}m ${sec}s`;
+    }
+
+    // show center screen (also used visually)
+    function showCenterScreen(id){
+      document.querySelectorAll('.screen').forEach(el=>el.classList.remove('show'));
+      const el = document.getElementById(id);
+      if(el) el.classList.add('show');
+    }
+
+    // create a toast popup
+    function pushToast(title, body){
+      const wrap = document.getElementById('toasts');
+      const t = document.createElement('div');
+      t.className = 'toast';
+      t.innerHTML = `<div class="dot">💛</div><div class="txt"><div class="title">${title}</div><div class="body">${body}</div></div>`;
+      wrap.prepend(t);
+      // small delay to trigger CSS transition
+      requestAnimationFrame(()=> t.classList.add('show'));
+      // auto remove after 6s
+      setTimeout(()=>{
+        t.classList.remove('show');
+        setTimeout(()=> t.remove(),400);
+      },6000);
+    }
+
+    // confetti (small golden)
+    function spawnConfetti(count=60){
+      for(let i=0;i<count;i++){
+        const el = document.createElement('div');
+        el.style.position='fixed';
+        el.style.zIndex='9999';
+        el.style.pointerEvents='none';
+        const w = 6 + Math.random()*10;
+        el.style.width = w+'px';
+        el.style.height = (w*0.6)+'px';
+        el.style.left = (Math.random()*100)+'%';
+        el.style.top = '-40px';
+        el.style.background = ['#d4af37','#ffd77a','#ffb6c1','#ffd1a9'][Math.floor(Math.random()*4)];
+        el.style.borderRadius = '3px';
+        document.body.appendChild(el);
+        const dur = 900 + Math.random()*900;
+        el.animate([
+          {transform:`translateY(0) rotate(0deg)`, opacity:1},
+          {transform:`translateY(${window.innerHeight + 200}px) rotate(${360+Math.random()*720}deg)`, opacity:0}
+        ], {duration: dur, easing:'cubic-bezier(.2,.7,.2,1)'});
+        setTimeout(()=> el.remove(), dur+60);
+      }
+    }
+
+    // show letter on button
+    document.getElementById('openLetter').addEventListener('click', ()=>{
+      showCenterScreen('letter');
+      spawnConfetti(100);
+    });
+
+    // main tick
+    let finalShown = false;
+    function tick(){
+      const now = Date.now();
+      const diff = target - now;
+      mainTimer.textContent = formatRemaining(diff);
+
+      // compute minutesLeft and seconds left
+      const totalS = Math.max(0, Math.floor(diff/1000));
+      const minutesLeft = Math.floor(totalS / 60);
+      const secondsLeft = totalS % 60;
+
+      // decide which center screen to show
+      if(minutesLeft > 20){
+        showCenterScreen('screenDefault');
+      } else if(minutesLeft <= 20 && minutesLeft > 10){
+        showCenterScreen('screen20');
+      } else if(minutesLeft <= 10 && minutesLeft > 5){
+        showCenterScreen('screen10');
+      } else if(minutesLeft <=5 && minutesLeft > 4){
+        showCenterScreen('screen5');
+      } else if(minutesLeft <=4 && minutesLeft > 3){
+        showCenterScreen('screen4');
+      } else if(minutesLeft <=3 && minutesLeft > 2){
+        showCenterScreen('screen3');
+      } else if(minutesLeft <=2 && minutesLeft > 1){
+        showCenterScreen('screen2');
+      } else if(minutesLeft === 1 && secondsLeft >= 0){
+        showCenterScreen('screen1');
+        // also change big number to show seconds in last 5 sec for drama
+        if(secondsLeft <=5){
+          const s = document.getElementById('screen1');
+          if(s) s.querySelector('.big').textContent = secondsLeft;
+        } else {
+          const s = document.getElementById('screen1');
+          if(s) s.querySelector('.big').textContent = '1';
+        }
+      }
+
+      // show milestone toast when we cross each milestone threshold for first time
+      milestones.forEach(ms => {
+        const thresholdMs = ms.minutes * 60 * 1000;
+        if(diff <= thresholdMs && !shown.has(ms.key) && diff > 0){
+          shown.add(ms.key);
+          const m = milestoneMessages[ms.key];
+          pushToast(m.title, m.body);
+          // small confetti and subtle sparkle for 20/10/5
+          if(ms.minutes <= 20) spawnConfetti(18 + (20 - ms.minutes) * 6);
+        }
+      });
+
+      // if reached zero or passed -> final reveal
+      if(diff <= 0 && !finalShown){
+        finalShown = true;
+        showCenterScreen('screen0');
+        pushToast("It's your day!", "Happy Birthday, Vishal — my Babu! Click to open your surprise 🎉");
+        spawnConfetti(160);
+      }
+    }
+
+    // run immediately then interval
+    tick();
+    const interval = setInterval(tick, 900);
+
+    // accessibility: pressing Enter opens letter when final visible
+    document.addEventListener('keydown', e=>{
+      if(e.key === 'Enter'){
+        const vis = document.querySelector('.screen.show');
+        if(vis && vis.id === 'screen0') document.getElementById('openLetter').focus();
+      }
+    });
+  </script>
+</body>
+</html>
